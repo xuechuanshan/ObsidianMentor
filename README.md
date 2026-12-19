@@ -3,6 +3,8 @@
 用 **Obsidian 笔记** 当训练数据，教一个本地小模型讲三件事：**编程与命令行、算数、二进制**。
 纯 Python 标准库，零第三方依赖；模型走本机 Ollama，数据不出本机。
 
+介绍视频：<https://www.youtube.com/watch?v=eiROWgsHk-Q>（英文，0:50）
+
 ## 它怎么工作
 
 ```
