@@ -31,7 +31,11 @@
 | Elements of Arithmetic（Gutenberg #68662） | 算数、四则、分数小数 | Public domain |
 | 孫子算經（Gutenberg #24038） | 中国古代算题 | Public domain |
 | The Number Concept（Gutenberg #16449） | 数制起源、二进制 | Public domain |
-| 维基百科：二进制、位运算、算术、命令行界面、Unix shell、Bash、grep、管道 | 二进制 / 算数 / 命令 | CC BY-SA 4.0 |
+| The Puzzle King: Amusing Arithmetic（Gutenberg #52052） | 口算、趣味算术题 | Public domain |
+| The Jargon File 2.9.10（Gutenberg #38） | 黑客术语、shell 与命令文化 | Public domain |
+| 维基百科（命令）：命令行界面、Unix shell、Bash、ls、grep、管道、sed、AWK、chmod、tar、ssh、正则表达式、Make、环境变量 | 编程命令 | CC BY-SA 4.0 |
+| 维基百科（数制）：二进制、位运算、十六进制、二补数、IEEE 754 | 二进制 | CC BY-SA 4.0 |
+| 维基百科（算数）：算术、加法、进位 | 算数 | CC BY-SA 4.0 |
 
 抓取后落在 `vault/books/` 与 `vault/wiki/`，每篇笔记的 frontmatter 里都写了 `source` 和 `license`。
 
@@ -39,10 +43,10 @@
 
 ```bash
 python mentor.py fetch            # 抓语料，写成 Obsidian 笔记
-python mentor.py stats            # 11 篇 / 1203 段 / 约 101 万字
+python mentor.py stats            # 27 篇 / 3123 段 / 约 264 万字
 python mentor.py index            # 建 BM25 索引
-python mentor.py teach --limit 40 # 蒸馏训练样本 → data/sft.jsonl
-python mentor.py model            # ollama create obsidian-mentor
+python mentor.py teach --limit 120 # 蒸馏训练样本 → data/sft.jsonl
+python mentor.py model            # ollama create obsidian-mentor（同名覆盖旧模型）
 python mentor.py ask "十进制的 25 换成二进制是多少，怎么算"
 python mentor.py eval --limit 6   # 用蒸馏出的题自测
 python mentor.py doctor           # 环境自检
@@ -65,10 +69,12 @@ python mentor.py --vault "D:\Notes" teach --limit 200
 | 算数 | 四则、分数比大小、竖式推导 | `vault/books/gutenberg-68662.md`、`gutenberg-24038.md` |
 | 二进制 / 数制 | 十进制↔二进制换算、位权解释 | `vault/books/gutenberg-16449.md`、`vault/wiki/` |
 
-- 库：11 篇笔记、1203 段、1,014,697 字
-- 训练样本：69 条（`data/sft.jsonl`，messages 格式，可直投 SFT）；其中 32 条出自三本电子书、37 条出自百科，`teach` 按「电子书 / 百科各一半」采样
+- 库：27 篇笔记、3123 段、2,638,169 字（5 本公共领域电子书 + 22 篇 CC BY-SA 百科）
+- 训练样本：104 条（`data/sft.jsonl`，messages 格式，可直投 SFT）；`teach` 按「电子书 / 百科各一半」采样
 - 模型：`obsidian-mentor`（FROM `qwen2.5:7b`，temperature 0.2，num_ctx 8192）
-- 自测 6 题：5 题关键词重合度 ≥ 0.25（粗评，不作质量结论）
+- 自测 6 题：4 题关键词重合度 ≥ 0.25（粗评，不作质量结论）
+
+新加的语料会把旧模型顶掉：`python mentor.py model` 用同名 tag 重建，`ollama list` 里 `obsidian-mentor` 的 digest 变了就是新模型在跑，`ask` / `eval` 默认就用它，不需要改任何调用方。
 
 电子书怎么「喂」进去：
 
