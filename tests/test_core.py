@@ -78,6 +78,15 @@ class TestIndex(unittest.TestCase):
     def test_empty_query(self):
         self.assertEqual(self.idx.search("zzz 不存在", k=3), [])
 
+    def test_expand_cn_to_en(self):
+        self.assertIn("multiply", index.expand("89 乘以 200 是多少"))
+        self.assertIn("fraction", index.expand("1/30 和 14/31 哪个大"))
+
+    def test_numbers_become_tokens(self):
+        self.assertIn("89.4208", index.tokenize("89.4208 乘以 200"))
+        hits = self.idx.search("1011 是多少", k=1)
+        self.assertEqual(hits[0]["path"], "wiki/binary.md")
+
 
 if __name__ == "__main__":
     unittest.main()

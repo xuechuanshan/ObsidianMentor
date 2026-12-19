@@ -57,17 +57,28 @@ python mentor.py --vault "D:\Notes" teach --limit 200
 ## 当前结果（本机实测）
 
 - 库：11 篇笔记、1203 段、1,014,697 字
-- 训练样本：31 条（`data/sft.jsonl`，messages 格式，可直投 SFT）
+- 训练样本：69 条（`data/sft.jsonl`，messages 格式，可直投 SFT）；其中 32 条出自三本电子书、37 条出自百科，`teach` 按「电子书 / 百科各一半」采样
 - 模型：`obsidian-mentor`（FROM `qwen2.5:7b`，temperature 0.2，num_ctx 8192）
 - 自测 6 题：5 题关键词重合度 ≥ 0.25（粗评，不作质量结论）
+
+电子书怎么「喂」进去：
+
+1. `mentor.py teach` 的采样对电子书按 1:1 配额，英文关键词（arithmetic / fraction / multiply / binary…）也计入相关度；
+2. 电子书原文是英文，中文提问要靠 `mentor/index.py` 里的 `CN_EN` 词表扩写查询（乘→multiply、分数→fraction…）才检索得到，`ask` 于是能引到 `books/` 而不是只引百科；
+3. 蒸馏出的问答是中文，所以模型学到的是「用中文讲书里的算法」，出处仍指回原书。
 
 样例：
 
 ```
-Q  十进制的 25 换成二进制是多少，怎么算
-A  结论：11001。做法：25÷2 得 12 余 1，12÷2 得 6 余 0，6÷2 得 3 余 0，
-   3÷2 得 1 余 1，1÷2 得 0 余 1，余数从下往上读。
-   依据：wiki/wiki-binary.md § 十进制化为二进制
+Q  今有物不知其数，三三数之剩二，五五数之剩三，七七数之剩二，问物几何？
+A  结论：物数为23。做法：“三、三數之，賸二”，置一百四十…
+   依据：books/gutenberg-24038.md § 孫子算經
+```
+
+```
+Q  1/30 和 14/31 哪个大？怎么比？
+A  结论：1/30 比 14/31 小。做法：通分到 930…
+   依据：books/gutenberg-68662.md § Elements of Arithmetic
 ```
 
 ## 目录
@@ -76,7 +87,7 @@ A  结论：11001。做法：25÷2 得 12 余 1，12÷2 得 6 余 0，6÷2 得 3
 mentor.py            CLI 入口
 mentor/vault.py      Obsidian 库读取：frontmatter / 标签 / 双链 / 按小节切段
 mentor/corpus.py     语料抓取与清洗（Gutenberg 头尾、维基模板与重定向）
-mentor/index.py      BM25 检索（中文二元字组）
+mentor/index.py      BM25 检索（中文二元字组 + 数字 + 中英同义扩写）
 mentor/teach.py      蒸馏：出题、写解答、写 JSONL
 mentor/ask.py        检索 + 回答 + 自测
 mentor/model.py      Modelfile 生成与 ollama create

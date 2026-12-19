@@ -84,6 +84,11 @@ KEYWORDS = [
     # 编程 / 命令
     "命令", "shell", "bash", "终端", "管道", "重定向", "参数", "脚本", "变量", "循环", "grep", "ls ",
     "cd ", "cat ", "chmod", "sudo", "环境变量", "退出码", "标准输入", "标准输出",
+    # 英文电子书里的算数 / 数制用词（Gutenberg 语料是英文）
+    "arithmetic", "number", "numbers", "digit", "digits", "cipher", "fraction", "fractions",
+    "decimal", "multiply", "multiplication", "divide", "division", "subtract", "subtraction",
+    "addition", "add ", "sum", "remainder", "quotient", "square root", "cube root", "power",
+    "counting", "numeration", "zero", "unit", "tens", "hundreds",
 ]
 
 
@@ -92,24 +97,39 @@ def topic_score(chunk: dict) -> int:
     return sum(1 for k in KEYWORDS if k.lower() in text)
 
 
+def _is_book(chunk: dict) -> bool:
+    return "books" in chunk.get("path", "").replace("\\", "/")
+
+
 def pick(chunks: list[dict], n: int, seed: int = 7) -> list[dict]:
-    """先按“和这三块主题的相关度”筛，再按笔记轮流取，保证覆盖面。"""
-    scored = sorted(chunks, key=topic_score, reverse=True)
-    scored = [c for c in scored if topic_score(c) >= 2][: max(n * 6, 60)]
-    by_note: dict[str, list[dict]] = {}
-    for c in scored:
-        by_note.setdefault(c["path"], []).append(c)
+    """电子书和百科各占一半，保证电子书真的被“喂”进去。"""
+    scored = [c for c in chunks if topic_score(c) >= 2]
+    books = sorted([c for c in scored if _is_book(c)], key=topic_score, reverse=True)
+    wiki = sorted([c for c in scored if not _is_book(c)], key=topic_score, reverse=True)
     rng = random.Random(seed)
-    for items in by_note.values():
-        rng.shuffle(items)
+
+    def spread(items: list[dict]) -> list[dict]:
+        by_note: dict[str, list[dict]] = {}
+        for c in items:
+            by_note.setdefault(c["path"], []).append(c)
+        for v in by_note.values():
+            rng.shuffle(v)
+        out, keys, i = [], sorted(by_note), 0
+        while any(by_note[k] for k in keys):
+            k = keys[i % len(keys)]
+            i += 1
+            if by_note[k]:
+                out.append(by_note[k].pop())
+        return out
+
+    book_q, wiki_q = spread(books), spread(wiki)
     out: list[dict] = []
-    keys = sorted(by_note)
-    i = 0
-    while len(out) < n and any(by_note[k] for k in keys):
-        k = keys[i % len(keys)]
-        i += 1
-        if by_note[k]:
-            out.append(by_note[k].pop())
+    for i in range(n):
+        want_book = i % 2 == 0
+        if want_book and (book_q or not wiki_q):
+            out.append(book_q.pop(0) if book_q else wiki_q.pop(0))
+        elif wiki_q or book_q:
+            out.append(wiki_q.pop(0) if wiki_q else book_q.pop(0))
     return out
 
 
