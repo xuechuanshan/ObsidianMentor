@@ -1,0 +1,110 @@
+[
+  {
+    "id": "gutenberg-68662",
+    "title": "Elements of Arithmetic",
+    "kind": "gutenberg",
+    "url": "https://www.gutenberg.org/cache/epub/68662/pg68662.txt",
+    "license": "Public domain (Project Gutenberg)",
+    "topic": "算数",
+    "tags": "算数 四则运算 电子书"
+  },
+  {
+    "id": "gutenberg-24038",
+    "title": "孫子算經",
+    "kind": "gutenberg",
+    "url": "https://www.gutenberg.org/cache/epub/24038/pg24038.txt",
+    "license": "Public domain (Project Gutenberg)",
+    "topic": "算数",
+    "tags": "算数 中国古代数学 电子书"
+  },
+  {
+    "id": "gutenberg-16449",
+    "title": "The Number Concept: Its Origin and Development",
+    "kind": "gutenberg",
+    "url": "https://www.gutenberg.org/cache/epub/16449/pg16449.txt",
+    "license": "Public domain (Project Gutenberg)",
+    "topic": "数制",
+    "tags": "数制 二进制 计数 电子书"
+  },
+  {
+    "id": "wiki-binary",
+    "title": "二进制",
+    "kind": "wiki",
+    "url": "https://zh.wikipedia.org/w/index.php?title=%E4%BA%8C%E8%BF%9B%E5%88%B6&action=raw",
+    "license": "CC BY-SA 4.0 (Wikipedia)",
+    "topic": "二进制",
+    "tags": "二进制 数制 位"
+  },
+  {
+    "id": "wiki-bitwise",
+    "title": "位运算",
+    "kind": "wiki",
+    "url": "https://zh.wikipedia.org/w/index.php?title=%E4%BD%8D%E8%BF%90%E7%AE%97&action=raw",
+    "license": "CC BY-SA 4.0 (Wikipedia)",
+    "topic": "二进制",
+    "tags": "二进制 位运算 编程"
+  },
+  {
+    "id": "wiki-arithmetic",
+    "title": "算术",
+    "kind": "wiki",
+    "url": "https://zh.wikipedia.org/w/index.php?title=%E7%AE%97%E6%9C%AF&action=raw",
+    "license": "CC BY-SA 4.0 (Wikipedia)",
+    "topic": "算数",
+    "tags": "算数 运算 数学"
+  },
+  {
+    "id": "wiki-cli",
+    "title": "命令行界面",
+    "kind": "wiki",
+    "url": "https://zh.wikipedia.org/w/index.php?title=%E5%91%BD%E4%BB%A4%E8%A1%8C%E7%95%8C%E9%9D%A2&action=raw",
+    "license": "CC BY-SA 4.0 (Wikipedia)",
+    "topic": "编程命令",
+    "tags": "命令行 终端 编程"
+  },
+  {
+    "id": "wiki-shell",
+    "title": "Unix shell",
+    "kind": "wiki",
+    "url": "https://zh.wikipedia.org/w/index.php?title=Unix_shell&action=raw",
+    "license": "CC BY-SA 4.0 (Wikipedia)",
+    "topic": "编程命令",
+    "tags": "shell 命令行 脚本 编程"
+  },
+  {
+    "id": "wiki-bash",
+    "title": "Bash",
+    "kind": "wiki",
+    "url": "https://zh.wikipedia.org/w/index.php?title=Bash&action=raw",
+    "license": "CC BY-SA 4.0 (Wikipedia)",
+    "topic": "编程命令",
+    "tags": "bash shell 命令 编程"
+  },
+  {
+    "id": "wiki-ls",
+    "title": "ls",
+    "kind": "wiki",
+    "url": "https://zh.wikipedia.org/w/index.php?title=Ls_(Unix)&action=raw",
+    "license": "CC BY-SA 4.0 (Wikipedia)",
+    "topic": "编程命令",
+    "tags": "ls 命令 目录 编程"
+  },
+  {
+    "id": "wiki-grep",
+    "title": "grep",
+    "kind": "wiki",
+    "url": "https://zh.wikipedia.org/w/index.php?title=Grep&action=raw",
+    "license": "CC BY-SA 4.0 (Wikipedia)",
+    "topic": "编程命令",
+    "tags": "grep 命令 文本 编程"
+  },
+  {
+    "id": "wiki-pipe",
+    "title": "管道 (Unix)",
+    "kind": "wiki",
+    "url": "https://zh.wikipedia.org/w/index.php?title=%E7%AE%A1%E9%81%93_(Unix)&action=raw",
+    "license": "CC BY-SA 4.0 (Wikipedia)",
+    "topic": "编程命令",
+    "tags": "管道 重定向 shell 编程"
+  }
+]

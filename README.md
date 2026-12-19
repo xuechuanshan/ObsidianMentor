@@ -1,0 +1,95 @@
+# ObsidianMentor
+
+用 **Obsidian 笔记** 当训练数据，教一个本地小模型讲三件事：**编程与命令行、算数、二进制**。
+纯 Python 标准库，零第三方依赖；模型走本机 Ollama，数据不出本机。
+
+## 它怎么工作
+
+```
+免费电子书 / 百科  ──fetch──►  Obsidian 笔记（vault/，带 frontmatter、标签、双链）
+                                      │
+                              index ──┴──► BM25 检索（中文二元字组 + 英文词）
+                                      │
+                         teach ───────┴──► 大模型出题写解答 → data/sft.jsonl（对话式训练样本）
+                                      │
+                               model ─┴──► ollama create obsidian-mentor（本地导师）
+                                      │
+                                ask / eval ──► 检索 + 作答 + 给出处
+```
+
+- **笔记就是唯一数据源。** 你自己的 Obsidian 库直接指过来：`--vault "D:\我的库"`。`.md` 的 frontmatter、`[[双链]]`、`#标签`、`## 小节` 都会读进去，按小节切段。
+- **蒸馏不训练权重。** `teach` 让教师模型（默认 `qwen2.5:7b`）只依据笔记原文出题、写 80–220 字解答，产出 SFT 样本；`model` 再用 `ollama create` 把这套知识与风格固化成 `obsidian-mentor`。要真正 LoRA 微调，`data/sft.jsonl` 就是现成的 messages 格式数据集。
+- **回答带出处。** `ask` 先检索再回答，末尾固定写 `依据：<笔记> § <小节>`。
+
+## 语料（都是公共领域或自由许可）
+
+| 来源 | 主题 | 许可 |
+|---|---|---|
+| Elements of Arithmetic（Gutenberg #68662） | 算数、四则、分数小数 | Public domain |
+| 孫子算經（Gutenberg #24038） | 中国古代算题 | Public domain |
+| The Number Concept（Gutenberg #16449） | 数制起源、二进制 | Public domain |
+| 维基百科：二进制、位运算、算术、命令行界面、Unix shell、Bash、grep、管道 | 二进制 / 算数 / 命令 | CC BY-SA 4.0 |
+
+抓取后落在 `vault/books/` 与 `vault/wiki/`，每篇笔记的 frontmatter 里都写了 `source` 和 `license`。
+
+## 用法
+
+```bash
+python mentor.py fetch            # 抓语料，写成 Obsidian 笔记
+python mentor.py stats            # 11 篇 / 1203 段 / 约 101 万字
+python mentor.py index            # 建 BM25 索引
+python mentor.py teach --limit 40 # 蒸馏训练样本 → data/sft.jsonl
+python mentor.py model            # ollama create obsidian-mentor
+python mentor.py ask "十进制的 25 换成二进制是多少，怎么算"
+python mentor.py eval --limit 6   # 用蒸馏出的题自测
+python mentor.py doctor           # 环境自检
+```
+
+自己的库：
+
+```bash
+python mentor.py --vault "D:\Notes" index
+python mentor.py --vault "D:\Notes" teach --limit 200
+```
+
+## 当前结果（本机实测）
+
+- 库：11 篇笔记、1203 段、1,014,697 字
+- 训练样本：31 条（`data/sft.jsonl`，messages 格式，可直投 SFT）
+- 模型：`obsidian-mentor`（FROM `qwen2.5:7b`，temperature 0.2，num_ctx 8192）
+- 自测 6 题：5 题关键词重合度 ≥ 0.25（粗评，不作质量结论）
+
+样例：
+
+```
+Q  十进制的 25 换成二进制是多少，怎么算
+A  结论：11001。做法：25÷2 得 12 余 1，12÷2 得 6 余 0，6÷2 得 3 余 0，
+   3÷2 得 1 余 1，1÷2 得 0 余 1，余数从下往上读。
+   依据：wiki/wiki-binary.md § 十进制化为二进制
+```
+
+## 目录
+
+```
+mentor.py            CLI 入口
+mentor/vault.py      Obsidian 库读取：frontmatter / 标签 / 双链 / 按小节切段
+mentor/corpus.py     语料抓取与清洗（Gutenberg 头尾、维基模板与重定向）
+mentor/index.py      BM25 检索（中文二元字组）
+mentor/teach.py      蒸馏：出题、写解答、写 JSONL
+mentor/ask.py        检索 + 回答 + 自测
+mentor/model.py      Modelfile 生成与 ollama create
+tests/test_core.py   9 个单测（不联网、不调模型）
+vault/               Obsidian 库（books/ 电子书、wiki/ 百科）
+data/                sft.jsonl / index.json / sources.json
+Modelfile            由 mentor.py model 生成
+```
+
+## 边界
+
+- 不是从零预训练，也不改权重：知识靠检索、风格靠蒸馏样本与系统提示。想要真微调，拿 `sft.jsonl` 去跑 LoRA。
+- 只取授权范围内的数据：公共领域电子书 + CC BY-SA 百科；不抓整本受版权保护的书籍。
+- 模型仍会胡说：`ask` 强制带出处，读答案先看出处；`eval` 只是关键词重合度的粗评。
+
+## 许可
+
+代码 MIT。语料各自沿用原许可（见上表与每篇笔记 frontmatter）。

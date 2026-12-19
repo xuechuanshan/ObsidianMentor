@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+data/index.json
+vault/.obsidian/workspace.json
+vault/.obsidian/workspace-mobile.json
+.vscode/
