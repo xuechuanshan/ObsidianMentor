@@ -4,6 +4,7 @@
 纯 Python 标准库，零第三方依赖；模型走本机 Ollama，数据不出本机。
 
 介绍视频：<https://www.youtube.com/watch?v=eiROWgsHk-Q>（英文，0:50）
+更新视频（电子书喂进模型，会编程命令 / 算数 / 二进制）：<https://youtu.be/gbqMkjNgZb0>（英文，0:59）
 
 ## 它怎么工作
 
@@ -56,6 +57,14 @@ python mentor.py --vault "D:\Notes" teach --limit 200
 
 ## 当前结果（本机实测）
 
+模型现在能答三类题，并且都能把出处指回具体书页：
+
+| 科目 | 能力 | 出处落在 |
+|---|---|---|
+| 编程 / 计算机命令 | shell 命令、grep、管道、位运算 | `vault/wiki/`（CC BY-SA） |
+| 算数 | 四则、分数比大小、竖式推导 | `vault/books/gutenberg-68662.md`、`gutenberg-24038.md` |
+| 二进制 / 数制 | 十进制↔二进制换算、位权解释 | `vault/books/gutenberg-16449.md`、`vault/wiki/` |
+
 - 库：11 篇笔记、1203 段、1,014,697 字
 - 训练样本：69 条（`data/sft.jsonl`，messages 格式，可直投 SFT）；其中 32 条出自三本电子书、37 条出自百科，`teach` 按「电子书 / 百科各一半」采样
 - 模型：`obsidian-mentor`（FROM `qwen2.5:7b`，temperature 0.2，num_ctx 8192）
@@ -91,7 +100,7 @@ mentor/index.py      BM25 检索（中文二元字组 + 数字 + 中英同义扩
 mentor/teach.py      蒸馏：出题、写解答、写 JSONL
 mentor/ask.py        检索 + 回答 + 自测
 mentor/model.py      Modelfile 生成与 ollama create
-tests/test_core.py   9 个单测（不联网、不调模型）
+tests/test_core.py   11 个单测（不联网、不调模型）
 vault/               Obsidian 库（books/ 电子书、wiki/ 百科）
 data/                sft.jsonl / index.json / sources.json
 Modelfile            由 mentor.py model 生成
